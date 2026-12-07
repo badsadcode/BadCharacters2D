@@ -1,0 +1,3 @@
+[submodule "vendor/BadCharacters"]
+	path = vendor/BadCharacters
+	url = https://github.com/badsadcode/BadCharacters

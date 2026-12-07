@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BadCharacters2D</title>
+    <meta name="description" content="BadCharacters2D: pixel-art and HD sprite sheets (side, isometric, top-down) from BadCharacters' procedural characters. By Bad Ideas Works." />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'><rect width='16' height='16' fill='%231b1726'/><rect x='5' y='2' width='6' height='5' fill='%23f2b880'/><rect x='6' y='4' width='1' height='1' fill='%231b1726'/><rect x='9' y='4' width='1' height='1' fill='%231b1726'/><rect x='4' y='7' width='8' height='4' fill='%237c5cff'/><rect x='5' y='11' width='2' height='3' fill='%232e3a59'/><rect x='9' y='11' width='2' height='3' fill='%232e3a59'/></svg>" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="logo">BAD<b>CHARACTERS</b><i>2D</i></span>
+          <span class="tag">Bad Ideas Works · the same people, one dimension fewer</span>
+        </div>
+        <div class="actions">
+          <span id="status" class="status"></span>
+          <button class="btn" id="render">↻ Render</button>
+          <button class="btn accent" id="download" disabled>⬇ Download .zip</button>
+        </div>
+      </header>
+
+      <aside class="panel">
+        <section>
+          <h2>Who</h2>
+          <div class="row"><label for="source">From</label>
+            <select id="source"><option value="theme">a theme</option><option value="faction">a faction</option><option value="file">a .badchar.json</option></select><span></span></div>
+          <div class="row" data-src="theme"><label for="theme">Theme</label><select id="theme"></select><span></span></div>
+          <div class="row" data-src="faction"><label for="faction">Faction</label><select id="faction"></select><span></span></div>
+          <div class="row" data-src="file"><label for="file">Recipe</label><input type="file" id="file" accept=".json" /><span></span></div>
+          <div class="row" data-src="theme faction"><label for="style">Style</label><select id="style"></select><span></span></div>
+          <div class="row" data-src="theme faction"><label for="race">Race</label><select id="race"></select><span></span></div>
+          <div class="row" data-src="theme faction"><label for="seed">Seed</label><input type="number" id="seed" value="42" /><button class="mini" id="dice" title="New character">🎲</button></div>
+          <p class="hint" id="who"></p>
+        </section>
+        <section>
+          <h2>Camera</h2>
+          <div class="chips" id="view"></div>
+          <p class="hint" id="view-blurb"></p>
+          <div class="row"><label for="elevation">Elevation</label><input type="range" id="elevation" min="0" max="90" step="1" /><output id="elevation-out"></output></div>
+          <div class="row"><label>Directions</label><div class="dirs" id="dirs"></div><span></span></div>
+        </section>
+        <section>
+          <h2>Look</h2>
+          <div class="chips two" id="look"></div>
+          <div class="row"><label for="height">Height</label><input type="range" id="height" min="16" max="256" step="1" /><output id="height-out"></output></div>
+          <div class="row"><label for="fps">FPS</label><input type="range" id="fps" min="4" max="30" step="1" /><output id="fps-out"></output></div>
+          <div class="row"><label for="outline">Outline</label><select id="outline"><option value="dark">dark (selective)</option><option value="black">black</option><option value="none">none</option></select><span></span></div>
+          <div class="row" data-look="pixel"><label for="bands">Light bands</label><input type="range" id="bands" min="2" max="6" step="1" /><output id="bands-out"></output></div>
+          <div class="row" data-look="pixel"><label for="colors">Colours</label><input type="range" id="colors" min="0" max="64" step="1" /><output id="colors-out"></output></div>
+          <div class="row" data-look="pixel"><label for="inner">Inner lines</label><input type="checkbox" id="inner" checked /><span></span></div>
+          <div class="row" data-look="hd"><label for="owidth">Outline px</label><input type="range" id="owidth" min="0" max="6" step="1" /><output id="owidth-out"></output></div>
+          <div class="row"><label for="props">Hand props</label><input type="checkbox" id="props" checked /><span></span></div>
+        </section>
+        <section>
+          <h2>Animations <span class="count" id="clip-count"></span></h2>
+          <select id="clips" multiple size="12"></select>
+          <p class="hint">Ctrl/⌘-click to pick several. Every clip × every direction becomes one animation.</p>
+        </section>
+      </aside>
+
+      <main class="viewport">
+        <div class="hud">
+          <div class="seg" id="map"><button data-map="color" class="on">Colour</button><button data-map="normal">Normal</button><button data-map="depth">Depth</button></div>
+          <div class="seg" id="zoom"></div>
+          <select id="anim" class="mini"></select>
+          <button class="mini" id="bg" title="Background">◐</button>
+        </div>
+        <div class="stage" id="stage"></div>
+        <details class="sheet">
+          <summary>Sprite sheet <span id="sheet-info"></span></summary>
+          <div id="pages"></div>
+        </details>
+      </main>
+    </div>
+    <script type="module" src="/src/app/main.ts"></script>
+  </body>
+</html>
