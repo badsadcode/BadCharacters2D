@@ -148,7 +148,7 @@ export function renderSprites(ch: Character, opts: SpriteOptions): SpriteSet {
   }
 
   // pass 2: render
-  const mats = prepareMaterials(ch.materials, ch.texture, o.look === 'hd');
+  const mats = prepareMaterials(ch.materials, ch.texture, o.look === 'hd', o.look === 'pixel' && o.faceDetail !== false);
   const animations: Animation[] = [];
   clips.forEach((clip, ci) => {
     const { times, ms } = samples[ci];

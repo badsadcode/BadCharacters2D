@@ -31,6 +31,8 @@ export interface ShadeOptions {
   innerLines: number;
   /** hd look: samples per pixel along each axis */
   aa: number;
+  /** pixel look: keep eyes and mouths at small sizes (each pixel shows the face texel that stands out most) */
+  faceDetail: boolean;
   /** normal map green channel: 'up' = OpenGL convention (Godot, Unity), 'down' = DirectX */
   normalY: 'up' | 'down';
   /** depth map: metres of depth either side of the pivot that 0 … 255 spans */
@@ -46,6 +48,7 @@ export const DEFAULT_SHADE: ShadeOptions = {
   outlineWidth: 1,
   innerLines: 0.12,
   aa: 4,
+  faceDetail: true,
   normalY: 'up',
   depthRange: 1.5,
 };

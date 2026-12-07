@@ -19,6 +19,7 @@
  *   --clips Idle,Walk,Run     --fps 12      --cell 64x64 (fixed cell; default: tight)
  *   --outline dark|black|none --outline-width 2 (hd)   --bands 3 (pixel)   --colors 16 (pixel palette limit)
  *   --inner-lines 0.12 (pixel, metres; 0 = off)   --aa 4 (hd supersampling)   --no-props
+ *   --no-face-detail          (pixel: plain texture sampling; by default small eyes and mouths are kept)
  *
  * Output:
  *   --out out/sprites   --maps color,normal,depth   --normal-y up|down   --godot   --max-size 4096
@@ -103,6 +104,7 @@ function sheetOptions(o: Opts): SheetOptions {
       outlineWidth: num(o, 'outline-width', look === 'hd' ? 2 : 1),
       innerLines: num(o, 'inner-lines', look === 'pixel' ? DEFAULT_SHADE.innerLines : 0),
       aa: num(o, 'aa', DEFAULT_SHADE.aa),
+      faceDetail: !o['no-face-detail'],
       normalY: oneOf<'up' | 'down'>(str(o, 'normal-y', 'up'), ['up', 'down'], 'normal-y'),
     },
   };

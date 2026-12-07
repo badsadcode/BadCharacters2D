@@ -24,7 +24,7 @@ git clone --recurse-submodules https://github.com/badsadcode/BadCharacters2D
 | | |
 |---|---|
 | Views | **Side** (1 direction: flip in your engine), **Isometric** (2:1, camera 30° down, 8 directions), **Top-down** (45° three-quarter view, 4 directions). Any elevation from 0° to 90°, any set of the 8 directions |
-| Looks | **Pixel art**: one sample per pixel (no mush), banded lighting with cool shadows and warm lights, inner lines where a limb passes in front of the body, 1 px selective outline, optional shared palette limit (`--colors 16`). **HD**: supersampled, smooth light with a rim, soft edges, outline of any width |
+| Looks | **Pixel art**: one sample per pixel (no mush), faces that survive small sizes (see below), banded lighting with cool shadows and warm lights, inner lines where a limb passes in front of the body, 1 px selective outline, optional shared palette limit (`--colors 16`). **HD**: supersampled, smooth light with a rim, soft edges, outline of any width |
 | Maps | colour, **normal** (OpenGL/green-up by default, `--normal-y down` for DirectX) and **depth** per frame, on matching sheets |
 | Scale | `--height-px` = pixels for a 1.8 m human, so a hobbit is smaller than a troll and a whole crowd shares one world scale |
 | Pivot | every frame of a character shares one cell size and one pivot (the floor under the character), so nothing jumps between frames or animations |
@@ -70,11 +70,21 @@ rasterizer** into a G-buffer (colour, normal, depth). The two looks are just two
 buffer. No WebGL, so the browser and the command line produce byte-identical sprites, and the tests
 can check them.
 
+## Small faces
+
+A face is a 128×64 pixel-art texture wrapped round the head. At 48 px the front of a head is about
+7×8 screen pixels, so each pixel covers ~6 texels and plain sampling only shows a 2-texel eye when
+it's lucky. BadCharacters2D finds the painted features of each face once (connected blobs that differ
+from the skin: eyes, mouth, brows, scars) and, when a feature is smaller than a screen pixel's
+footprint, draws it with its darkest texel ("ink") in exactly the one pixel its centre falls in. Bigger
+features (a skull's sockets, a wide grin) show up anyway and are left to ordinary sampling, so nothing
+swells into a blob.
+
 ## Commands
 
 ```bash
 npm run dev        # the app
-npm test           # views point the right way, feet on the pivot, crisp pixel alpha, palette limits, guns in the hands, PNG/JSON/Godot round trips
+npm test           # views point the right way, feet on the pivot, crisp pixel alpha, palette limits, guns in the hands, small faces, PNG/JSON/Godot round trips
 npm run build      # type-check + production build
 npm run showcase   # regenerate docs/showcase.png
 ```
@@ -87,6 +97,6 @@ npm run showcase   # regenerate docs/showcase.png
 | Aseprite JSON, Godot `.tres` | ✅ written and tested for shape; ⚠️ not yet loaded inside Godot (no editor in the build environment) |
 | Hand props (staff, bow, cutlass…) | ✅ on by default (`--no-props` to leave them out) |
 | BadGun weapons | ✅ drawn in every view and look; tested that the left palm sits on the gun while aiming. Moving parts (bolt, trigger) stay at rest. BadGun crossbows aim with the Rifle clips (the core's `CrossbowShoot` is for the outfit's own crossbow prop) |
-| Faces at small sizes | ⚠️ at 32–48 px a face is a few pixels; eyes survive, mouths mostly don't |
+| Faces at small sizes | ✅ pixel look keeps eyes and mouths down to 32 px (`--no-face-detail` for plain sampling); tested that each painted feature adds at most one pixel. Profile views are only as good as the 3D face texture's side |
 | Speed | pixel art: about a second per character. HD with 4× supersampling: ~65 ms a frame (CPU), so big HD sets take a while |
 | Paper-doll (cut-out, Skeleton2D) renderer | 🗓 planned, see [`docs/PLAN.md`](docs/PLAN.md) |

@@ -34,6 +34,7 @@ const state = {
   bands: 3,
   colors: 0,
   inner: true,
+  faceDetail: true,
   outlineWidth: 2,
   props: true,
   /** 'recipe' = whatever the character comes with (a faction's gun, or nothing), 'none', or a BadGun archetype */
@@ -111,6 +112,7 @@ function syncUi() {
   range('owidth', state.outlineWidth, `${state.outlineWidth}px`);
   $<HTMLSelectElement>('outline').value = state.outline;
   $<HTMLInputElement>('inner').checked = state.inner;
+  $<HTMLInputElement>('facedetail').checked = state.faceDetail;
   $<HTMLInputElement>('props').checked = state.props;
   $<HTMLInputElement>('seed').value = String(state.seed);
   $<HTMLSelectElement>('weapon').value = state.weapon;
@@ -139,6 +141,7 @@ on('colors', 'input', (e) => (state.colors = +(e.target as HTMLInputElement).val
 on('owidth', 'input', (e) => (state.outlineWidth = +(e.target as HTMLInputElement).value));
 on('outline', 'change', (e) => (state.outline = (e.target as HTMLSelectElement).value as typeof state.outline));
 on('inner', 'change', (e) => (state.inner = (e.target as HTMLInputElement).checked));
+on('facedetail', 'change', (e) => (state.faceDetail = (e.target as HTMLInputElement).checked));
 on('props', 'change', (e) => (state.props = (e.target as HTMLInputElement).checked));
 on('weapon', 'change', (e) => (state.weapon = (e.target as HTMLSelectElement).value as typeof state.weapon));
 on('wstyle', 'change', (e) => (state.weaponStyle = (e.target as HTMLSelectElement).value));
@@ -213,6 +216,7 @@ function options(): SheetOptions {
       outline: state.outline,
       outlineWidth: look === 'hd' ? state.outlineWidth : 1,
       innerLines: look === 'pixel' && state.inner ? DEFAULT_SHADE.innerLines : 0,
+      faceDetail: state.faceDetail,
     },
   };
 }

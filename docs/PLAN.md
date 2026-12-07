@@ -54,8 +54,10 @@ depth maps; Aseprite JSON and Godot SpriteFrames; CLI with batch/factions; viewe
   core's exporter uses, and weights it 100 % to `RightHand`: from there it's ordinary skinned
   geometry. Faction guns by default, `--weapon` for anyone. Not done: BadGun's moving parts (bolt,
   trigger, magazine) stay at rest; a muzzle-flash frame would be fun.
-- **Small-size faces.** At 32–48 px the face texture aliases. Options: a dedicated "pixel face" pass
-  that stamps eyes as whole pixels at the projected eye sockets, or a per-size face texture.
+- ✅ **Small-size faces.** Feature-aware sampling in `raster.ts`: the face texture's painted blobs are
+  found once (`findFeatures`), and any blob smaller than a pixel's texel footprint is drawn, in its
+  darkest texel, by the one pixel its centre falls in. General (every eye/mouth style, scars, skulls)
+  instead of stamping eyes at sockets. Possible next step: the same idea for clothing patterns.
 - **Godot import check.** Load the `.tres` in a real Godot 4 project and fix whatever it complains about.
   Then maybe a Unity importer script (it reads Aseprite JSON via packages already) and a Phaser example.
 - **Speed.** HD supersampling is the slow part: tile-based rasterizing or rendering frames in parallel
