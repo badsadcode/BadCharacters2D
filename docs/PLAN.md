@@ -26,7 +26,9 @@ needs the same people, drawn differently. So BadCharacters2D is **a set of 2D re
 ## Architecture
 
 ```
-recipe ──► generateCharacter (3D core) ──► skin.ts (pose at time t, core's FK)
+recipe ──► generateCharacter (3D core) ──► weapon.ts (BadGun GLB → skinned primitives on RightHand)
+                                              │
+                                   skin.ts (pose at time t, core's FK)
                                               │
                          views.ts (yaw + elevation per direction)
                                               │
@@ -47,8 +49,11 @@ Pre-rendered sprites from the 3D characters: side, isometric, top-down; pixel ar
 depth maps; Aseprite JSON and Godot SpriteFrames; CLI with batch/factions; viewer page; tests.
 
 ### Phase 2: polish the Photo Booth
-- **BadGun weapons in the hands.** The core builds faction weapons as a separate GLB; parse its mesh
-  (or call BadGun's generator for mesh data) and attach it to `Socket_RightHand_Weapon`.
+- ✅ **BadGun weapons in the hands.** `src/render/weapon.ts` reads the weapon GLB the core builds with
+  the core's own glTF reader, bakes it into the rest pose through the same `handWeaponFrame()` the
+  core's exporter uses, and weights it 100 % to `RightHand`: from there it's ordinary skinned
+  geometry. Faction guns by default, `--weapon` for anyone. Not done: BadGun's moving parts (bolt,
+  trigger, magazine) stay at rest; a muzzle-flash frame would be fun.
 - **Small-size faces.** At 32–48 px the face texture aliases. Options: a dedicated "pixel face" pass
   that stamps eyes as whole pixels at the projected eye sockets, or a per-size face texture.
 - **Godot import check.** Load the `.tres` in a real Godot 4 project and fix whatever it complains about.

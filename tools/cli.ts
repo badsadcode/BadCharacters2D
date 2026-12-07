@@ -9,6 +9,9 @@
  *   --style stylized   --theme explorer   --race human   --seed 42
  *   --faction pirates [--role captain]   (a BadCharacters faction instead of a theme)
  *   --recipe my.badchar.json             (a recipe saved from the BadCharacters app)
+ *   --weapon rifle [--weapon-style modern] [--weapon-seed 7]   (a BadGun weapon in anyone's hands:
+ *                                        rifle, smg, shotgun, sniper, lmg, pistol, crossbow)
+ *   --no-weapon                          (leave a faction member's gun out)
  *
  * How it looks:
  *   --view side|iso|topdown   --dirs S,E,N,W (override the view's directions)   --elevation 30
@@ -25,7 +28,7 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { FACTIONS, randomRecipe, RACES, Rng, STYLES, THEMES, factionMember, generateCharacter, clipCategory, type CharacterRecipe, type RaceId, type StyleId } from '../src/bc';
+import { FACTIONS, randomRecipe, RACES, Rng, STYLES, THEMES, WEAPON_ARCHETYPES, WEAPON_STYLES, factionMember, generateCharacter, clipCategory, type CharacterRecipe, type RaceId, type StyleId, type WeaponArchetype } from '../src/bc';
 import { makeSheet, type SheetOptions } from '../src/pipeline';
 import { DEFAULT_SHADE, type Look, type OutlineMode } from '../src/render/shade';
 import { DEFAULT_SPRITES } from '../src/render/sprites';
@@ -88,6 +91,7 @@ function sheetOptions(o: Opts): SheetOptions {
     cell,
     colors: num(o, 'colors', 0),
     props: !o['no-props'],
+    weapon: !o['no-weapon'],
     maps,
     godot: !!o.godot,
     maxSize: num(o, 'max-size', 4096),
@@ -105,12 +109,18 @@ function sheetOptions(o: Opts): SheetOptions {
 }
 
 function recipeFor(o: Opts, seed: number, style: StyleId, race: RaceId): CharacterRecipe {
-  if (typeof o.recipe === 'string') return JSON.parse(readFileSync(o.recipe, 'utf8')) as CharacterRecipe;
-  if (typeof o.faction === 'string') {
+  let rc: CharacterRecipe;
+  if (typeof o.recipe === 'string') rc = JSON.parse(readFileSync(o.recipe, 'utf8')) as CharacterRecipe;
+  else if (typeof o.faction === 'string') {
     oneOf(o.faction, FACTIONS, 'faction');
-    return factionMember(seed, o.faction, style, race, typeof o.role === 'string' ? o.role : undefined);
+    rc = factionMember(seed, o.faction, style, race, typeof o.role === 'string' ? o.role : undefined);
+  } else rc = randomRecipe(seed, style, oneOf(str(o, 'theme', 'casual'), THEMES, 'theme'), race);
+  if (typeof o.weapon === 'string') {
+    const archetype = oneOf<WeaponArchetype>(o.weapon, WEAPON_ARCHETYPES, 'weapon');
+    const wstyle = oneOf(str(o, 'weapon-style', rc.weapon?.style ?? 'modern'), WEAPON_STYLES, 'weapon style');
+    rc = { ...rc, weapon: { archetype, style: wstyle, seed: num(o, 'weapon-seed', seed) | 0 } };
   }
-  return randomRecipe(seed, style, oneOf(str(o, 'theme', 'casual'), THEMES, 'theme'), race);
+  return rc;
 }
 
 function write(dir: string, files: { name: string; data: Uint8Array | string }[]) {
@@ -157,7 +167,7 @@ function batch(argv: string[]) {
     write(dir, res.files);
     if (o.recipes) writeFileSync(join(dir, `${base}.badchar.json`), JSON.stringify(rc, null, 2));
     const c = res.sheet.set.cell;
-    manifest.push({ name: rc.name, seed, style, race, files: res.files.map((f) => f.name), cell: { w: c.w, h: c.h }, pivot: { x: c.pivotX, y: c.pivotY } });
+    manifest.push({ name: rc.name, seed, style, race, ...(rc.weapon && !o['no-weapon'] ? { weapon: rc.weapon } : {}), files: res.files.map((f) => f.name), cell: { w: c.w, h: c.h }, pivot: { x: c.pivotX, y: c.pivotY } });
     console.log(`${base}  ${style}/${race}  ${c.w}×${c.h}  ${Date.now() - t} ms`);
   }
   writeFileSync(join(dir, 'manifest.json'), JSON.stringify({ view: so.view, look: so.shade.look, heightPx: so.heightPx, clips: so.clips, characters: manifest }, null, 2));

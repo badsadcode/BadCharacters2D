@@ -29,6 +29,7 @@ git clone --recurse-submodules https://github.com/badsadcode/BadCharacters2D
 | Scale | `--height-px` = pixels for a 1.8 m human, so a hobbit is smaller than a troll and a whole crowd shares one world scale |
 | Pivot | every frame of a character shares one cell size and one pivot (the floor under the character), so nothing jumps between frames or animations |
 | Characters | everything BadCharacters makes: 21 styles, 15 races, 25 themes, 14 factions, or your own `.badchar.json` |
+| Weapons | **BadGun** guns in the hands: faction members carry theirs, and `--weapon rifle\|smg\|shotgun\|sniper\|lmg\|pistol\|crossbow` (`--weapon-style`, `--weapon-seed`) arms anyone. The core's aim / ready / run clips are rebuilt for each exact gun, so the trigger hand is on the grip and the support hand on the handguard |
 | Animations | all of BadCharacters' clips (`npm run cli -- clips`): locomotion, combat, climbing, swimming, deaths, moods, everyday, tools… loops loop seamlessly, one-shots end on their last pose |
 | Export | PNG sheets + **Aseprite-format JSON** (frame tags per animation: Phaser, Godot/Unity importers, LÖVE, Defold and friends read it) + optional **Godot 4 `SpriteFrames`** (`.tres`) |
 
@@ -38,6 +39,8 @@ git clone --recurse-submodules https://github.com/badsadcode/BadCharacters2D
 npm run cli -- sheet --theme explorer --style stylized --seed 42 --view iso --clips Idle,Walk,Run
 npm run cli -- sheet --faction pirates --style chibi --view topdown --look hd --height-px 128 --godot
 npm run cli -- sheet --recipe alden.badchar.json --view side --colors 16 --maps color,normal,depth
+npm run cli -- sheet --faction usmc_modern --view iso --clips RifleReady,RifleAim,RifleRun,RifleCrouchWalk
+npm run cli -- sheet --theme pirate --style chibi --weapon pistol --weapon-style steampunk --clips PistolAim,PistolReady
 npm run cli -- batch --faction horde --count 20 --styles stylized,realistic --view iso --out out/zombies
 npm run cli -- clips        # every clip, by category
 npm run cli                 # all options
@@ -71,7 +74,7 @@ can check them.
 
 ```bash
 npm run dev        # the app
-npm test           # views point the right way, feet on the pivot, crisp pixel alpha, palette limits, PNG/JSON/Godot round trips
+npm test           # views point the right way, feet on the pivot, crisp pixel alpha, palette limits, guns in the hands, PNG/JSON/Godot round trips
 npm run build      # type-check + production build
 npm run showcase   # regenerate docs/showcase.png
 ```
@@ -83,7 +86,7 @@ npm run showcase   # regenerate docs/showcase.png
 | Side / isometric / top-down, pixel / HD, normal + depth maps | ✅ working, tested |
 | Aseprite JSON, Godot `.tres` | ✅ written and tested for shape; ⚠️ not yet loaded inside Godot (no editor in the build environment) |
 | Hand props (staff, bow, cutlass…) | ✅ on by default (`--no-props` to leave them out) |
-| BadGun weapons (faction rifles etc.) | ❌ not drawn yet: they live in a separate GLB in the 3D core. See the plan |
+| BadGun weapons | ✅ drawn in every view and look; tested that the left palm sits on the gun while aiming. Moving parts (bolt, trigger) stay at rest. BadGun crossbows aim with the Rifle clips (the core's `CrossbowShoot` is for the outfit's own crossbow prop) |
 | Faces at small sizes | ⚠️ at 32–48 px a face is a few pixels; eyes survive, mouths mostly don't |
 | Speed | pixel art: about a second per character. HD with 4× supersampling: ~65 ms a frame (CPU), so big HD sets take a while |
 | Paper-doll (cut-out, Skeleton2D) renderer | 🗓 planned, see [`docs/PLAN.md`](docs/PLAN.md) |

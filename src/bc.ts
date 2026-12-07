@@ -20,3 +20,11 @@ export type { Texture } from '../vendor/BadCharacters/src/core/face';
 export { clipCategory, CLIP_CATEGORIES } from '../vendor/BadCharacters/src/core/categories';
 export { Rng } from '../vendor/BadCharacters/src/core/rng';
 export type { V3, Quat } from '../vendor/BadCharacters/src/core/math';
+
+// weapons: BadGun GLBs are read with the core's own glTF reader and attached with its hand frame
+export { handWeaponFrame } from '../vendor/BadCharacters/src/core/hold';
+export { dir3, meshInstances, mul4, normalMatrix, parseGlb, point, readAccessor, trs } from '../vendor/BadCharacters/src/rigger/glb';
+export type { Gltf } from '../vendor/BadCharacters/src/rigger/glb';
+export type { MeshData } from '../vendor/BadCharacters/src/core/loft';
+export { WEAPON_ARCHETYPES, WEAPON_STYLES } from '../vendor/BadCharacters/src/weapons/badgun';
+export type { WeaponArchetype, WeaponRecipe } from '../vendor/BadCharacters/src/weapons/badgun';

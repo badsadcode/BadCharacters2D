@@ -5,7 +5,7 @@
  */
 import './style.css';
 import { zipSync } from 'fflate';
-import { CLIP_CATEGORIES, clipCategory, factionMember, FACTIONS, generateCharacter, RACES, randomRecipe, STYLES, THEMES, type CharacterRecipe, type RaceId, type StyleId } from '../bc';
+import { CLIP_CATEGORIES, clipCategory, factionMember, FACTIONS, generateCharacter, RACES, randomRecipe, STYLES, THEMES, WEAPON_ARCHETYPES, WEAPON_STYLES, type CharacterRecipe, type RaceId, type StyleId, type WeaponArchetype } from '../bc';
 import type { SheetOptions } from '../pipeline';
 import type { MapKind, SheetFile } from '../export/sheet';
 import { DEFAULT_SHADE, type Look } from '../render/shade';
@@ -36,6 +36,10 @@ const state = {
   inner: true,
   outlineWidth: 2,
   props: true,
+  /** 'recipe' = whatever the character comes with (a faction's gun, or nothing), 'none', or a BadGun archetype */
+  weapon: 'recipe' as 'recipe' | 'none' | WeaponArchetype,
+  weaponStyle: 'modern',
+  weaponSeed: 7,
   clips: ['Idle', 'Walk', 'Run'],
   map: 'color' as MapKind,
   zoom: 4,
@@ -53,8 +57,18 @@ fill($('faction'), Object.entries(FACTIONS).map(([k, f]) => [k, f.label]), state
 fill($('style'), Object.entries(STYLES).map(([k, s]) => [k, s.label]), state.style);
 fill($('race'), Object.entries(RACES).map(([k, r]) => [k, r.label]), state.race);
 
-// every clip, grouped like BadCharacters' animation browser
-const allClips = generateCharacter(randomRecipe(1, 'stylized', 'casual')).clips;
+fill($('weapon'), [['recipe', 'as rolled (factions are armed)'], ['none', 'nothing'], ...WEAPON_ARCHETYPES.map((a): [string, string] => [a, a])], state.weapon);
+fill($('wstyle'), WEAPON_STYLES.map((s) => [s, s]), state.weaponStyle);
+
+// every clip, grouped like BadCharacters' animation browser; weapon clips only exist on armed
+// characters, so a long gun and a pistol add theirs
+const base = randomRecipe(1, 'stylized', 'casual');
+const seen = new Set<string>();
+const allClips = [
+  base,
+  { ...base, weapon: { archetype: 'rifle' as const, style: 'modern', seed: 1 } },
+  { ...base, weapon: { archetype: 'pistol' as const, style: 'modern', seed: 1 } },
+].flatMap((r) => generateCharacter(r).clips).filter((c) => !seen.has(c.name) && !!seen.add(c.name));
 const clipSel = $<HTMLSelectElement>('clips');
 clipSel.innerHTML = CLIP_CATEGORIES.map((c) => {
   const names = allClips.filter((x) => clipCategory(x.name) === c.id).map((x) => x.name);
@@ -99,6 +113,12 @@ function syncUi() {
   $<HTMLInputElement>('inner').checked = state.inner;
   $<HTMLInputElement>('props').checked = state.props;
   $<HTMLInputElement>('seed').value = String(state.seed);
+  $<HTMLSelectElement>('weapon').value = state.weapon;
+  $<HTMLSelectElement>('wstyle').value = state.weaponStyle;
+  $<HTMLInputElement>('wseed').value = String(state.weaponSeed);
+  const armed = state.weapon !== 'recipe' && state.weapon !== 'none';
+  document.querySelectorAll<HTMLElement>('[data-weapon]').forEach((el) => (el.style.display = armed ? '' : 'none'));
+  $('weapon-hint').textContent = state.weapon === 'none' ? '' : 'Pick Rifle… or Pistol… clips under Weapons to aim it; other clips just carry it in the hand.';
   $('app').querySelector('.viewport')!.classList.toggle('light', state.light);
   syncClips();
 }
@@ -120,6 +140,10 @@ on('owidth', 'input', (e) => (state.outlineWidth = +(e.target as HTMLInputElemen
 on('outline', 'change', (e) => (state.outline = (e.target as HTMLSelectElement).value as typeof state.outline));
 on('inner', 'change', (e) => (state.inner = (e.target as HTMLInputElement).checked));
 on('props', 'change', (e) => (state.props = (e.target as HTMLInputElement).checked));
+on('weapon', 'change', (e) => (state.weapon = (e.target as HTMLSelectElement).value as typeof state.weapon));
+on('wstyle', 'change', (e) => (state.weaponStyle = (e.target as HTMLSelectElement).value));
+on('wseed', 'change', (e) => (state.weaponSeed = +(e.target as HTMLInputElement).value | 0));
+on('wdice', 'click', () => (state.weaponSeed = Math.floor(Math.random() * 1e6)));
 on('view', 'click', (e) => {
   const v = (e.target as HTMLElement).dataset.v as ViewId | undefined;
   if (!v) return;
@@ -158,9 +182,13 @@ $('render').addEventListener('click', () => render());
 
 // ─────────────────────────────────────────────────────────── render ──
 function recipe(): CharacterRecipe | null {
-  if (state.source === 'file') return state.fileRecipe;
-  if (state.source === 'faction') return factionMember(state.seed, state.faction, state.style, state.race);
-  return randomRecipe(state.seed, state.style, state.theme, state.race);
+  const rc =
+    state.source === 'file' ? state.fileRecipe
+    : state.source === 'faction' ? factionMember(state.seed, state.faction, state.style, state.race)
+    : randomRecipe(state.seed, state.style, state.theme, state.race);
+  if (!rc) return null;
+  if (state.weapon === 'none' || state.weapon === 'recipe') return rc;
+  return { ...rc, weapon: { archetype: state.weapon, style: state.weaponStyle, seed: state.weaponSeed } };
 }
 
 function options(): SheetOptions {
@@ -174,6 +202,8 @@ function options(): SheetOptions {
     heightPx: state.height[look],
     colors: state.colors,
     props: state.props,
+    weapon: state.weapon !== 'none',
+    missingClips: 'skip',
     maps: ['color', 'normal', 'depth'],
     godot: true,
     shade: {

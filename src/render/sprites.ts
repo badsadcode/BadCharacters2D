@@ -30,6 +30,8 @@ export interface SpriteOptions {
   /** a fixed cell size (pixels) instead of the tightest one that fits every frame */
   cell?: [number, number];
   shade: ShadeOptions;
+  /** clips this character doesn't have (weapon clips on an unarmed one): 'error' (default) or quietly 'skip' */
+  missingClips?: 'error' | 'skip';
 }
 
 export const DEFAULT_SPRITES: SpriteOptions = {
@@ -74,8 +76,13 @@ export interface SpriteSet {
   animations: Animation[];
 }
 
-export function findClips(ch: Character, names: string[]): Clip[] {
+export function findClips(ch: Character, names: string[], missing: 'error' | 'skip' = 'error'): Clip[] {
   const byName = new Map(ch.clips.map((c) => [c.name.toLowerCase(), c]));
+  if (missing === 'skip') {
+    const found = names.map((n) => byName.get(n.toLowerCase())).filter((c): c is Clip => !!c);
+    if (!found.length) throw new Error(`this character has none of the clips ${names.join(', ')}`);
+    return found;
+  }
   return names.map((n) => {
     const c = byName.get(n.toLowerCase());
     if (!c) {
@@ -103,7 +110,7 @@ export function renderSprites(ch: Character, opts: SpriteOptions): SpriteSet {
   const preset = VIEWS[opts.view];
   const elevation = opts.elevation ?? preset.elevation;
   const dirs = opts.dirs?.length ? opts.dirs : preset.directions;
-  const clips = findClips(ch, opts.clips);
+  const clips = findClips(ch, opts.clips, opts.missingClips);
   const o = opts.shade;
   const ss = o.look === 'hd' ? Math.max(1, o.aa | 0) : 1;
   const ppm = opts.heightPx / REFERENCE_HEIGHT;

@@ -15,17 +15,18 @@ const cast: CharacterRecipe[] = [
   factionMember(3, 'pirates', 'chibi'),
   randomRecipe(7, 'blocky', 'knight', 'orc'),
   randomRecipe(11, 'heroic', 'wizard', 'elf'),
-  factionMember(5, 'raiders', 'realistic', 'human'),
+  factionMember(4, 'usmc_modern', 'realistic', 'human'),
   randomRecipe(9, 'stocky', 'worker', 'dwarf'),
   randomRecipe(4, 'voxel', 'zombie', 'skeleton'),
 ];
 
+// the armed ones aim their BadGun weapon, everybody else walks
 const grab = (rc: CharacterRecipe, look: 'pixel' | 'hd', dir: 'SE' | 'E'): Frame =>
   makeSprites(rc, {
     ...DEFAULT_SPRITES,
     view: dir === 'E' ? 'side' : 'iso',
     dirs: [dir],
-    clips: ['Walk'],
+    clips: [rc.weapon ? 'RifleReadyWalk' : 'Walk'],
     fps: 8,
     heightPx: look === 'pixel' ? 48 : 150,
     shade: { ...DEFAULT_SHADE, look, outlineWidth: look === 'hd' ? 2 : 1, aa: 4 },
